@@ -1,6 +1,6 @@
 # NukeYT
 
-A Chrome/Brave extension that can block YouTube Shorts, watch-page recommendations, or nuke YouTube entirely — with a PIN-protected popup UI so the settings can't be casually undone.
+A Firefox extension that can block YouTube Shorts, watch-page recommendations, or nuke YouTube entirely — with a PIN-protected popup UI so the settings can't be casually undone.
 
 ## Features
 
@@ -13,12 +13,15 @@ A Chrome/Brave extension that can block YouTube Shorts, watch-page recommendatio
 - **Forgot PIN** — start a 1-hour reset from the PIN screen; your blocks stay on until the PIN is cleared
 - **Live updates** — changes in the popup take effect on any open YouTube tab instantly, no refresh needed
 
-## Install (Developer Mode)
+## Install (Firefox 140+)
 
-1. Open `chrome://extensions` (or `brave://extensions`).
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked**.
-4. Select the `nukeshorts` folder.
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…**.
+3. Select `manifest.json` in this folder.
+
+Temporary add-ons are removed when Firefox restarts. For a permanent install, sign the extension through [addons.mozilla.org](https://addons.mozilla.org/developers/) (an unlisted listing is enough).
+
+If the extension does nothing on YouTube, check `about:addons` → NukeYT → **Permissions** and make sure access to `www.youtube.com` is allowed.
 
 ## How to Use
 
@@ -49,7 +52,7 @@ The PIN is never stored in plain text — it is hashed with **SHA-256** (Web Cry
 
 ```
 nukeshorts/
-├── manifest.json      # Extension manifest (MV3)
+├── manifest.json      # Extension manifest (MV3, Gecko settings)
 ├── content.js         # Injected into YouTube; manages blocking CSS + DOM enforcement
 ├── popup.html         # Popup UI markup
 ├── popup.css          # Popup styles (shadcn-style dark, black & white)
@@ -65,6 +68,7 @@ nukeshorts/
 - **Periodic sweep** — a `setInterval` runs every 1.5 s as a safety net for lazily-loaded content.
 - **Storage** — settings (`ytBlocked`, `shortsBlocked`, `recsBlocked`, `pinHash`, `pinResetAt`) are persisted in `chrome.storage.local`. The content script listens via `chrome.storage.onChanged` for instant cross-tab updates.
 - **Permissions used** — `storage`, `host_permissions: https://www.youtube.com/*`
+- **Firefox specifics** — the manifest declares a Gecko add-on ID, a minimum Firefox version of 140, and that no user data is collected. Firefox supports the `chrome.*` callback APIs, so the scripts match the Chrome build.
 
 ## Caveats
 
